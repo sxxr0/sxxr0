@@ -32,7 +32,7 @@ All my pull requests: [Il2CppInterop V2](https://github.com/ds5678/Il2CppInterop
 
 ## Before this account: MelonLoader
 
-My earlier work lives on [@slxdy](https://github.com/slxdy), where I contributed to [MelonLoader](https://github.com/LavaGang/MelonLoader), a mod loader for Unity games (Mono and IL2CPP) with 4k+ ★.
+My earlier work lives on [@slxdy](https://github.com/slxdy), where I contributed to [MelonLoader](https://github.com/LavaGang/MelonLoader), a mod loader for Unity games (Mono and IL2CPP).
 
 - **Bootstrap rewrite:** rewrote the native bootstrap from Rust to C# compiled with NativeAOT, so the whole loader, down to its native entry point, is written in C#
 - **Simpler configuration:** moved loader settings from command-line arguments into a plain config file
