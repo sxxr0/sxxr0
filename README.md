@@ -3,6 +3,8 @@
 **C# developer** drawn to the low-level side of .NET: runtime hosting, IL, and mod loaders for Unity games.  
 Writing C# for 6+ years. Software Development student (MBO), originally from Poland, based in the Netherlands, and currently open to internship opportunities.
 
+**Portfolio:** [sxxr0.github.io](https://sxxr0.github.io)
+
 ---
 
 ## What I'm working on
@@ -55,4 +57,4 @@ My pull requests: [MelonLoader](https://github.com/LavaGang/MelonLoader/pulls?q=
 
 ---
 
-**Contact:** [sxxr0dev@gmail.com](mailto:sxxr0dev@gmail.com)
+**Portfolio:** [sxxr0.github.io](https://sxxr0.github.io) · **Contact:** [sxxr0dev@gmail.com](mailto:sxxr0dev@gmail.com)
