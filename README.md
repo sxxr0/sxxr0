@@ -1,60 +1,69 @@
 # Hi, I'm Michal
 
-**C# developer** drawn to the low-level side of .NET: runtime hosting, IL, and mod loaders for Unity games.  
-Writing C# for 6+ years. Software Development student (MBO), originally from Poland, based in the Netherlands, and currently open to internship opportunities.
+**C# / .NET developer** building mod loaders and runtime tooling for Unity games, on the low-level side of .NET.  
+Software development student (MBO) in the Netherlands, writing C# for 6+ years, and open to internships.
 
-**Portfolio:** [sxxr0.github.io](https://sxxr0.github.io)
+**Portfolio:** [sxxr0.github.io](https://sxxr0.github.io) · **Email:** [sxxr0dev@gmail.com](mailto:sxxr0dev@gmail.com)
 
----
-
-## What I'm working on
-
-### [Lustral](https://github.com/LustralTeam/Lustral)
-**A next-generation mod loader for Unity games, built from scratch.** After working on MelonLoader's internals, I started Lustral to solve the problems that the established loaders, MelonLoader and BepInEx, leave to modders and players: library conflicts between mods, broken patches that only show up at launch, manual project setup, and mod updates left to external tools. It supports both Mono and IL2CPP games, and the first release (v0.1.0) is out in early testing. [Documentation](https://lustralteam.github.io/Lustral.Docs/)
-
-- **Mods don't fight over libraries.** On IL2CPP games each mod runs in its own `AssemblyLoadContext`, so two mods can ship different versions of the same library. When a mod fails to load, its Harmony patches are rolled back and the mods that depend on it are skipped, and crash reports name the mods involved.
-- **Broken patches are caught at build time, not at launch.** Roslyn analyzers check every Harmony patch against the game's real assemblies during the build, flagging missing target methods, ambiguous overloads and mismatched parameters.
-- **Zero-setup mod projects.** An MSBuild SDK and `dotnet new` template find the game, reference its assemblies, generate the manifest and deploy the mod on every build. The same project can also build for both Mono and IL2CPP without any manual multi-targeting.
-- **Updates built into the loader.** Mods update themselves from GitHub releases or JSON feeds on the next launch, with automatic rollback if an update fails. No separate mod manager needed.
-- **A modern IL2CPP stack.** IL2CPP mods run on .NET 10 against interop assemblies generated on first launch with Il2CppInterop V2, the rewrite I contribute to. Custom Unity components are declared with an attribute and registered automatically, instead of through manual `ClassInjector` calls.
-
-**Under the hood:** a native C++ `winhttp.dll` proxy intercepts Unity's runtime startup (`il2cpp_init` / `mono_jit_init_version`), then either boots CoreCLR directly through `coreclr_initialize`, skipping hostfxr for full control over the runtime, or loads into the game's own Mono domain. Covered by unit and end-to-end tests, with CI and releases on GitHub Actions.
-
-### [Il2CppInterop V2](https://github.com/ds5678/Il2CppInterop/tree/v2-rewrite)
-Il2CppInterop bridges Unity's IL2CPP runtime and .NET's CoreCLR, and is the interop layer behind IL2CPP modding in BepInEx and MelonLoader. I contribute to its V2 rewrite, with 24 merged pull requests so far; Lustral's IL2CPP backend is built on it.
-
-- **Class injection:** made managed types injected into IL2CPP behave like native ones, including their type hierarchy ([#25](https://github.com/ds5678/Il2CppInterop/pull/25)), vtable and interface layout ([#36](https://github.com/ds5678/Il2CppInterop/pull/36)), structs ([#26](https://github.com/ds5678/Il2CppInterop/pull/26)), enums ([#32](https://github.com/ds5678/Il2CppInterop/pull/32), [#33](https://github.com/ds5678/Il2CppInterop/pull/33)) and static fields ([#41](https://github.com/ds5678/Il2CppInterop/pull/41))
-- **Garbage collection:** injected objects now report their references to IL2CPP's garbage collector ([#23](https://github.com/ds5678/Il2CppInterop/pull/23)), and references stored in the IL2CPP heap go through its write barrier ([#24](https://github.com/ds5678/Il2CppInterop/pull/24))
-- **Generator and runtime fixes:** IL translation of unstripped method bodies ([#19](https://github.com/ds5678/Il2CppInterop/pull/19)), primitive types in native calls ([#27](https://github.com/ds5678/Il2CppInterop/pull/27)), loading interop assemblies on demand ([#31](https://github.com/ds5678/Il2CppInterop/pull/31))
-- **Documentation** for assembly generation, runtime startup and Harmony support in V2 ([#21](https://github.com/ds5678/Il2CppInterop/pull/21))
-
-All my pull requests: [Il2CppInterop V2](https://github.com/ds5678/Il2CppInterop/pulls?q=is%3Apr+author%3Asxxr0)
+85 merged pull requests · 5 years in Unity modding · 6+ years of C#
 
 ---
 
-## Before this account: MelonLoader
+## Projects
 
-My earlier work lives on [@slxdy](https://github.com/slxdy), where I contributed to [MelonLoader](https://github.com/LavaGang/MelonLoader), a mod loader for Unity games (Mono and IL2CPP).
+### [Lustral](https://github.com/LustralTeam/Lustral) · own project, 2026 – now
+A mod loader for Unity games that I'm building from scratch. Players put it in a game's folder, and it loads their mods when the game starts, on Mono and IL2CPP games alike.
 
-- **Bootstrap rewrite:** rewrote the native bootstrap from Rust to C# compiled with NativeAOT, so the whole loader, down to its native entry point, is written in C#
-- **Simpler configuration:** moved loader settings from command-line arguments into a plain config file
-- **[MelonLoader.Installer](https://github.com/LavaGang/MelonLoader.Installer):** rewrote the official installer from scratch, moving it from WinForms to Avalonia and adding automatic game detection
-- **[MelonLoader.UnityDependencies](https://github.com/LavaGang/MelonLoader.UnityDependencies):** built a GitHub Actions pipeline that collects Unity runtime libraries, which MelonLoader uses for assembly generation
+I started Lustral after four years of working on MelonLoader, to solve problems the existing loaders leave to modders and players: mods that conflict over shared libraries, broken patches that only show up when the game launches, and mod projects that have to be set up by hand. The first release, v0.1.0, is out for early testing.
+
+- **Native loader in C++.** On IL2CPP games it calls `coreclr_initialize` directly instead of going through hostfxr, so it controls every runtime setting and needs no `runtimeconfig.json`.
+- **Interop generated on the player's machine** with Cpp2IL and Il2CppInterop V2, with the Unity APIs that IL2CPP builds strip out restored.
+- **One `AssemblyLoadContext` per mod** on IL2CPP, so two mods can ship different versions of the same library.
+- **Dependencies and updates:** version ranges, optional dependencies and incompatibilities, plus automatic updates from GitHub releases or JSON feeds that roll back when an update fails.
+- **Tooling for modders:** an MSBuild SDK and `dotnet new` template that find the game, reference its assemblies and deploy the mod on every build, plus Roslyn analyzers that check Harmony patches against the game's code at compile time.
+- **Crash reports** that name the mods involved, unit and end-to-end tests, and CI and releases on GitHub Actions.
+
+Built with C#, C++, .NET 10, MSBuild, Roslyn and CMake · [Documentation](https://lustralteam.github.io/Lustral.Docs/) · [Release v0.1.0](https://github.com/LustralTeam/Lustral/releases/tag/v0.1.0)
+
+### [MelonLoader](https://github.com/LavaGang/MelonLoader) · contributor, 2021 – 2025
+A widely used mod loader for Unity games, with more than 4,000 stars on GitHub. I contributed to it for four years on my previous account, [@slxdy](https://github.com/slxdy): 57 merged pull requests across the loader, its installer, its wiki and its Unity libraries. Every contribution was written by hand, without any AI tools.
+
+- **Bootstrap rewrite:** rewrote the native bootstrap from Rust to C# compiled with NativeAOT, so the loader is one language down to its native entry point ([#778](https://github.com/LavaGang/MelonLoader/pull/778))
+- **New installer:** rebuilt the official installer from scratch in Avalonia, replacing the WinForms version, with automatic game detection ([MelonLoader.Installer#19](https://github.com/LavaGang/MelonLoader.Installer/pull/19)), then added Linux support and a new auto-updater ([#25](https://github.com/LavaGang/MelonLoader.Installer/pull/25), [#26](https://github.com/LavaGang/MelonLoader.Installer/pull/26))
+- **Config file:** replaced command-line launch options with a config file ([#832](https://github.com/LavaGang/MelonLoader/pull/832))
+- **Also:** 11 pull requests to the [MelonWiki](https://github.com/LavaGang/MelonWiki/pulls?q=is%3Apr+author%3Aslxdy) docs, and the CI pipeline behind [MelonLoader.UnityDependencies](https://github.com/LavaGang/MelonLoader.UnityDependencies)
 
 My pull requests: [MelonLoader](https://github.com/LavaGang/MelonLoader/pulls?q=is%3Apr+author%3Aslxdy) · [MelonLoader.Installer](https://github.com/LavaGang/MelonLoader.Installer/pulls?q=is%3Apr+author%3Aslxdy)
 
+### [Il2CppInterop](https://github.com/BepInEx/Il2CppInterop) · contributor, 2024 – now
+The library that lets C# mods run inside IL2CPP games, where Unity has compiled the game's code to C++. BepInEx and MelonLoader both use it. 28 merged pull requests: 4 in the main repository and 24 in the [V2 rewrite](https://github.com/ds5678/Il2CppInterop/tree/v2-rewrite).
+
+I help with the V2 rewrite mainly because of Lustral: its IL2CPP support is built on V2, so improving V2 directly improves Lustral. Most of that work is about injected types: C# classes that a mod registers with the game's runtime, so Unity treats them like its own.
+
+- Fixed a major memory leak in the assembly generator ([BepInEx/Il2CppInterop#193](https://github.com/BepInEx/Il2CppInterop/pull/193))
+- Set the type hierarchy of injected classes, so IL2CPP knows what they derive from ([#25](https://github.com/ds5678/Il2CppInterop/pull/25))
+- Fixed the vtable and interface layout of injected types, so virtual and interface calls from native code reach the right method ([#36](https://github.com/ds5678/Il2CppInterop/pull/36))
+- Made injected objects work with IL2CPP's garbage collector: it can now find their references, and stores go through its write barrier ([#23](https://github.com/ds5678/Il2CppInterop/pull/23), [#24](https://github.com/ds5678/Il2CppInterop/pull/24))
+
+My pull requests: [main repository](https://github.com/BepInEx/Il2CppInterop/pulls?q=is%3Apr+author%3Aslxdy) · [V2 rewrite](https://github.com/ds5678/Il2CppInterop/pulls?q=is%3Apr+author%3Asxxr0)
+
 ---
+
+## How I work
+
+Most of my code has gone into open source, through pull requests and code review, so I'm used to explaining my changes to other developers. Until 2026 I wrote all my code without AI. Now I use AI tools to work faster and try out more ideas, and I review and test every change myself.
 
 ## Toolbox
 
-**Languages:** C# · C++ · HTML/CSS/JS · PHP  
-**.NET internals:** CoreCLR & Mono hosting · NativeAOT · AssemblyLoadContext · IL (Mono.Cecil, AsmResolver)  
+**Languages:** C# · C++  
+**Web (school level):** HTML/CSS · JavaScript · PHP · SQL  
+**.NET:** .NET 6–10 · .NET Framework 3.5–4.8 · MSBuild SDKs · Roslyn analyzers · xUnit  
+**Runtime & low-level:** CoreCLR & Mono hosting · NativeAOT · AssemblyLoadContext · IL (Mono.Cecil, AsmResolver) · x86-64 reverse engineering  
 **Unity modding:** IL2CPP & Mono internals · Il2CppInterop · Cpp2IL · HarmonyX  
-**.NET tooling:** MSBuild SDKs · Roslyn analyzers · xUnit  
 **Desktop:** Avalonia · WPF  
-**Reverse engineering:** IL, x86-64 assembly  
-**Build & CI:** CMake · GitHub Actions
+**Build & CI:** CMake · GitHub Actions  
+**OS:** Windows · Linux (basic, mainly Debian-based)
 
 ---
 
-**Portfolio:** [sxxr0.github.io](https://sxxr0.github.io) · **Contact:** [sxxr0dev@gmail.com](mailto:sxxr0dev@gmail.com)
+**Portfolio:** [sxxr0.github.io](https://sxxr0.github.io) · **Email:** [sxxr0dev@gmail.com](mailto:sxxr0dev@gmail.com)
